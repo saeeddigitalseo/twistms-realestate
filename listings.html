@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Properties for Sale &amp; Rent in Pakistan | Twistms Real Estate</title>
+  <meta name="description" content="Browse verified houses, flats, portions, residential &amp; commercial plots, offices, shops, warehouses, and agricultural land for sale and rent across Pakistan.">
+  <meta name="theme-color" content="#263119">
+  <link rel="canonical" href="https://twistms-realestate.netlify.app/listings.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Twistms Real Estate">
+  <meta property="og:url" content="https://twistms-realestate.netlify.app/listings.html">
+  <meta property="og:title" content="Properties for Sale &amp; Rent in Pakistan | Twistms Real Estate">
+  <meta property="og:description" content="Explore homes, plots, commercial offices, shops, and land for sale and rent across major cities in Pakistan.">
+  <meta property="og:image" content="https://twistms-realestate.netlify.app/assets/images/hero-land.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/jpeg" href="assets/logo/logo-mark.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=9">
+  <style>
+    .listings-layout { display: grid; grid-template-columns: 280px 1fr; gap: 2rem; align-items: start; }
+    @media (max-width: 991px) { .listings-layout { grid-template-columns: 1fr; } }
+    .filters-sidebar { background-color: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.5rem; position: sticky; top: 90px; }
+    .filters-backdrop { display: none; position: fixed; inset: 0; background: rgba(18, 25, 14, 0.54); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); z-index: 2050; opacity: 0; transition: opacity 0.28s ease; }
+    .filters-backdrop.open { display: block; opacity: 1; }
+    @media (max-width: 991px) {
+      .filters-sidebar { display: block; position: fixed; top: 0; left: 0; width: 86%; max-width: 320px; height: 100vh; z-index: 2100; overflow-y: auto; box-shadow: var(--shadow-lg); border-radius: 0 var(--radius-md) var(--radius-md) 0; transform: translateX(-105%); transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1); }
+      .filters-sidebar.open { transform: translateX(0); }
+    }
+    .filters-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-color-subtle); }
+    .toolbar-box { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; background-color: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 0.85rem 1.25rem; margin-bottom: 1.5rem; }
+    .view-toggles { display: flex; gap: 0.35rem; }
+    .view-btn { min-height: 40px; padding: 0.45rem 0.75rem; border: 1px solid var(--border-color); border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.35rem; background: var(--bg-surface); color: var(--text-main); cursor: pointer; }
+    .view-btn.active { background-color: var(--color-primary); color: #fff; border-color: var(--color-primary); }
+    [data-theme="dark"] .view-btn.active { background-color: var(--color-gold); color: #111; border-color: var(--color-gold); }
+    .listings-grid.list-view { grid-template-columns: 1fr; }
+    .listings-grid.list-view .listing-card { flex-direction: row; }
+    .listings-grid.list-view .listing-image-wrap { width: 320px; height: 100%; flex-shrink: 0; }
+    @media (max-width: 768px) {
+      .listings-grid.list-view .listing-card { flex-direction: column; }
+      .listings-grid.list-view .listing-image-wrap { width: 100%; height: 220px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="header-placeholder"></div>
+  <main id="main-content" class="section">
+    <div class="container">
+      <div style="margin-bottom: 2rem;">
+        <span class="section-tagline">Property Directory</span>
+        <h1>Properties for Sale &amp; Rent in Pakistan</h1>
+        <p style="color: var(--text-muted); font-size: 1.05rem;">Verified homes, flats, plots, commercial spaces, and agricultural or industrial land across Pakistan's major cities.</p>
+      </div>
+      <div id="filters-backdrop" class="filters-backdrop" aria-hidden="true"></div>
+      <div class="listings-layout">
+        <aside id="filters-sidebar" class="filters-sidebar" aria-label="Property Filters">
+          <div class="filters-header">
+            <h3 style="font-size: 1.15rem; margin: 0;">Filter Properties</h3>
+            <button id="close-filters-btn" class="btn btn-sm btn-outline" style="display: none;" type="button">Close</button>
+          </div>
+          <form id="filters-form">
+            <div class="form-group" style="margin-bottom: 1.25rem;">
+              <label for="filter-purpose" class="form-label">Purpose</label>
+              <select id="filter-purpose" class="form-select">
+                <option value="all">Buy &amp; Rent (All)</option>
+                <option value="buy">For Sale (Buy)</option>
+                <option value="rent">For Rent</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 1.25rem;">
+              <label for="filter-keyword" class="form-label">Search Keyword / Code</label>
+              <input type="text" id="filter-keyword" class="form-input" placeholder="e.g. DHA, B-17, TW-1001">
+            </div>
+            <div class="form-group" style="margin-bottom: 1.25rem;">
+              <label for="filter-city" class="form-label">City</label>
+              <select id="filter-city" class="form-select">
+                <option value="all">All Cities</option>
+                <option value="Lahore">Lahore</option>
+                <option value="Islamabad">Islamabad</option>
+                <option value="Rawalpindi">Rawalpindi</option>
+                <option value="Faisalabad">Faisalabad</option>
+                <option value="Sialkot">Sialkot</option>
+                <option value="Karachi">Karachi</option>
+                <option value="Multan">Multan</option>
+                <option value="Peshawar">Peshawar</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 1.25rem;">
+              <label for="filter-subtype" class="form-label">Property Type</label>
+              <select id="filter-subtype" class="form-select">
+                <option value="all">All Property Types</option>
+                <optgroup label="Homes">
+                  <option value="all-homes">All Homes</option>
+                  <option value="houses">Houses</option>
+                  <option value="flats">Flats</option>
+                  <option value="upper-portions">Upper Portions</option>
+                  <option value="lower-portions">Lower Portions</option>
+                  <option value="farm-houses">Farm Houses</option>
+                  <option value="rooms">Rooms</option>
+                  <option value="penthouses">Penthouses</option>
+                </optgroup>
+                <optgroup label="Plots">
+                  <option value="all-plots">All Plots</option>
+                  <option value="residential-plots">Residential Plots</option>
+                  <option value="commercial-plots">Commercial Plots</option>
+                  <option value="agricultural-land">Agricultural Land</option>
+                  <option value="industrial-land">Industrial Land</option>
+                  <option value="plot-files">Plot Files</option>
+                  <option value="plot-forms">Plot Forms</option>
+                </optgroup>
+                <optgroup label="Commercial">
+                  <option value="all-commercial">All Commercial</option>
+                  <option value="offices">Offices</option>
+                  <option value="shops">Shops</option>
+                  <option value="warehouses">Warehouses</option>
+                  <option value="factories">Factories</option>
+                  <option value="buildings">Buildings</option>
+                  <option value="other">Other</option>
+                </optgroup>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 1.25rem;">
+              <label for="filter-type" class="form-label">Category</label>
+              <select id="filter-type" class="form-select">
+                <option value="all">All Categories</option>
+                <option value="residential">Residential Plots</option>
+                <option value="agricultural">Agricultural Land</option>
+                <option value="commercial">Commercial Properties</option>
+                <option value="industrial">Industrial Land &amp; Lots</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 1.25rem;">
+              <label for="filter-status" class="form-label">Availability Status</label>
+              <select id="filter-status" class="form-select">
+                <option value="all">All Statuses</option>
+                <option value="available">Available</option>
+                <option value="sold">Sold</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+              <label for="filter-price" class="form-label">Max Budget (PKR)</label>
+              <select id="filter-price" class="form-select">
+                <option value="0">Any Price</option>
+                <option value="5000000">Up to PKR 50 Lakh</option>
+                <option value="10000000">Up to PKR 1 Crore</option>
+                <option value="20000000">Up to PKR 2 Crore</option>
+                <option value="30000000">Up to PKR 3 Crore</option>
+                <option value="50000000">Up to PKR 5 Crore</option>
+              </select>
+            </div>
+            <button type="button" id="btn-reset-filters" class="btn btn-outline btn-block">Reset Filters</button>
+          </form>
+        </aside>
+        <div class="listings-content">
+          <div class="toolbar-box">
+            <div style="font-weight: 600; font-size: 0.95rem;">Showing <span id="results-count" style="color: var(--color-gold);">0</span> Listings</div>
+            <div style="display: flex; gap: 0.75rem; align-items: center;">
+              <button id="open-filters-btn" class="btn btn-outline btn-sm" style="display: none;" type="button">Filters</button>
+              <div class="view-toggles" role="group" aria-label="View Switcher">
+                <button type="button" class="view-btn active" data-view="grid">Grid</button>
+                <button type="button" class="view-btn" data-view="list">List</button>
+              </div>
+            </div>
+          </div>
+          <div id="listings-results-container" class="listings-grid"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <div id="footer-placeholder"></div>
+  <script src="js/data.js?v=7"></script>
+  <script src="js/api.js?v=4"></script>
+  <script src="js/components.js?v=3"></script>
+  <script src="js/ui.js?v=4"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      let extraFilters = { size: "any", beds: "any" };
+
+      const buyBudgetHtml = `
+        <option value="0">Any Price</option>
+        <option value="5000000">Up to PKR 50 Lakh</option>
+        <option value="10000000">Up to PKR 1 Crore</option>
+        <option value="20000000">Up to PKR 2 Crore</option>
+        <option value="30000000">Up to PKR 3 Crore</option>
+        <option value="50000000">Up to PKR 5 Crore</option>
+      `;
+      const rentBudgetHtml = `
+        <option value="0">Any Monthly Rent</option>
+        <option value="100000">Up to PKR 1 Lakh / mo</option>
+        <option value="200000">Up to PKR 2 Lakh / mo</option>
+        <option value="400000">Up to PKR 4 Lakh / mo</option>
+        <option value="800000">Up to PKR 8 Lakh / mo</option>
+        <option value="1500000">Up to PKR 15 Lakh / mo</option>
+      `;
+
+      function updateBudgetOptions(purpose) {
+        const priceEl = document.getElementById("filter-price");
+        if (!priceEl) return;
+        const current = priceEl.value;
+        priceEl.innerHTML = purpose === "rent" ? rentBudgetHtml : buyBudgetHtml;
+        if (Array.from(priceEl.options).some(o => o.value === current)) {
+          priceEl.value = current;
+        }
+      }
+
+      function getQueryParams() {
+        const params = new URLSearchParams(window.location.search);
+        return {
+          purpose: params.get("purpose") || "all",
+          city: params.get("city") || "all",
+          type: params.get("type") || "all",
+          subtype: params.get("subtype") || "all",
+          size: params.get("size") || "any",
+          beds: params.get("beds") || "any",
+          maxPrice: params.get("maxPrice") || "0",
+          search: params.get("search") || ""
+        };
+      }
+
+      function syncFormToParams(params) {
+        if (params.purpose) {
+          document.getElementById("filter-purpose").value = params.purpose;
+          updateBudgetOptions(params.purpose);
+        }
+        if (params.city) document.getElementById("filter-city").value = params.city;
+        if (params.subtype && params.subtype !== "all") {
+          document.getElementById("filter-subtype").value = params.subtype;
+          document.getElementById("filter-type").value = "all";
+        } else if (params.type) {
+          document.getElementById("filter-type").value = params.type;
+        }
+        extraFilters.size = params.size || "any";
+        extraFilters.beds = params.beds || "any";
+        if (params.maxPrice && params.maxPrice !== "any") document.getElementById("filter-price").value = params.maxPrice;
+        if (params.search) document.getElementById("filter-keyword").value = params.search;
+      }
+
+      function createCard(item, idx) {
+        const isRent = (item.purpose || "buy") === "rent";
+        const isAvail = item.status.toLowerCase() === "available";
+        const statusClass = !isAvail ? "sold" : (isRent ? "rent" : "available");
+        const statusLabel = !isAvail ? "Sold" : (isRent ? "For Rent" : "For Sale");
+        const imgs = (item.images && item.images.length) ? item.images : [{ src: "assets/images/hero-land.jpg", alt: item.title, caption: "Sample image" }];
+        const slidesHtml = imgs.map(im => `<img src="${im.src}" alt="${im.alt || item.title}" data-caption="${im.caption || "Sample image"}" class="listing-image card-slide" loading="lazy">`).join("");
+        const dotsHtml = imgs.length > 1
+          ? `<button type="button" class="card-nav-btn prev" aria-label="Previous photo">&#8249;</button>
+             <button type="button" class="card-nav-btn next" aria-label="Next photo">&#8250;</button>
+             <div class="card-dots" role="tablist" aria-label="Listing photos">${imgs.map((_, i) => `<button type="button" class="card-dot ${i === 0 ? "active" : ""}" data-slide-to="${i}" aria-label="Photo ${i + 1}"></button>`).join("")}</div>
+             <span class="card-photo-count">1 / ${imgs.length}</span>`
+          : "";
+        const tags = (item.tags || []).map(t => `<span class="tag-chip">${t}</span>`).join("");
+
+        return `
+          <article class="listing-card card-enter" data-href="listing.html?id=${item.id}" tabindex="0" style="--stagger:${Math.min(idx * 45, 360)}ms">
+            <div class="listing-image-wrap" data-slide-idx="0" data-slide-count="${imgs.length}">
+              <div class="card-slides">${slidesHtml}</div>
+              <span class="badge-sample">${imgs[0].caption || "Sample image"}</span>
+              <span class="badge-status ${statusClass}">${statusLabel}</span>
+              <span class="badge-code">${item.id}</span>
+              ${dotsHtml}
+            </div>
+            <div class="listing-body">
+              <div class="listing-price">${item.price.formatted}</div>
+              <h3 class="listing-title"><a href="listing.html?id=${item.id}">${item.title}</a></h3>
+              <div class="listing-location">${item.society}, ${item.city}</div>
+              <div class="listing-tags">${tags}</div>
+              <div class="listing-meta">
+                <span class="listing-size">${item.size.display}</span>
+                <div class="listing-actions">
+                  <a href="listing.html?id=${item.id}" class="btn btn-outline btn-sm">Details</a>
+                  <button type="button" class="btn btn-whatsapp btn-sm btn-quick-wa" data-id="${item.id}">WhatsApp</button>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      async function executeFilter() {
+        const filters = {
+          purpose: document.getElementById("filter-purpose").value,
+          city: document.getElementById("filter-city").value,
+          subtype: document.getElementById("filter-subtype").value,
+          type: document.getElementById("filter-type").value,
+          status: document.getElementById("filter-status").value,
+          size: extraFilters.size,
+          beds: extraFilters.beds,
+          maxPrice: document.getElementById("filter-price").value,
+          search: document.getElementById("filter-keyword").value
+        };
+
+        const results = await API.getListings(filters);
+        const container = document.getElementById("listings-results-container");
+        document.getElementById("results-count").textContent = results.length;
+
+        if (results.length === 0) {
+          container.innerHTML = `
+            <div style="grid-column: 1 / -1; text-align: center; padding: 3rem 1rem; background-color: var(--bg-surface); border: 1px dashed var(--border-color); border-radius: var(--radius-md);">
+              <h3 style="margin-bottom: 0.5rem;">No Properties Found</h3>
+              <p style="color: var(--text-muted); margin-bottom: 1rem;">No properties match your selected filters. Try widening your search or resetting filters.</p>
+              <button type="button" id="btn-empty-reset" class="btn btn-gold btn-sm">Reset All Filters</button>
+            </div>
+          `;
+          document.getElementById("btn-empty-reset")?.addEventListener("click", resetAll);
+        } else {
+          container.innerHTML = results.map(createCard).join("");
+          container.querySelectorAll(".btn-quick-wa").forEach(b => {
+            b.addEventListener("click", e => {
+              e.stopPropagation();
+              const target = SITE_DATA.listings.find(l => l.id === b.getAttribute("data-id"));
+              if (target) {
+                API.sendWhatsAppInquiry("listing", {
+                  id: target.id, title: target.title, price: target.price.formatted, society: target.society, city: target.city
+                });
+              }
+            });
+          });
+        }
+      }
+
+      function resetAll() {
+        document.getElementById("filter-purpose").value = "all";
+        updateBudgetOptions("all");
+        document.getElementById("filter-city").value = "all";
+        document.getElementById("filter-subtype").value = "all";
+        document.getElementById("filter-type").value = "all";
+        document.getElementById("filter-status").value = "all";
+        document.getElementById("filter-price").value = "0";
+        document.getElementById("filter-keyword").value = "";
+        extraFilters = { size: "any", beds: "any" };
+        executeFilter();
+      }
+
+      document.querySelectorAll(".view-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".view-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          const view = btn.getAttribute("data-view");
+          const container = document.getElementById("listings-results-container");
+
+          if (view === "grid") {
+            container.style.display = "grid";
+            container.className = "listings-grid";
+          } else if (view === "list") {
+            container.style.display = "grid";
+            container.className = "listings-grid list-view";
+          }
+        });
+      });
+
+      const filterSidebar = document.getElementById("filters-sidebar");
+      const filterBackdrop = document.getElementById("filters-backdrop");
+      const openFiltersBtn = document.getElementById("open-filters-btn");
+      const closeFiltersBtn = document.getElementById("close-filters-btn");
+
+      function setFilterDrawer(open) {
+        filterSidebar?.classList.toggle("open", open);
+        filterBackdrop?.classList.toggle("open", open);
+        document.body.classList.toggle("drawer-open", open);
+      }
+
+      function checkMobile() {
+        if (window.innerWidth <= 991) {
+          if (openFiltersBtn) openFiltersBtn.style.display = "inline-flex";
+          if (closeFiltersBtn) closeFiltersBtn.style.display = "inline-block";
+        } else {
+          if (openFiltersBtn) openFiltersBtn.style.display = "none";
+          if (closeFiltersBtn) closeFiltersBtn.style.display = "none";
+          setFilterDrawer(false);
+        }
+      }
+      window.addEventListener("resize", checkMobile);
+      openFiltersBtn?.addEventListener("click", () => setFilterDrawer(true));
+      closeFiltersBtn?.addEventListener("click", () => setFilterDrawer(false));
+      filterBackdrop?.addEventListener("click", () => setFilterDrawer(false));
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape" && filterSidebar?.classList.contains("open")) setFilterDrawer(false);
+      });
+
+      document.getElementById("filter-purpose").addEventListener("change", e => {
+        updateBudgetOptions(e.target.value);
+        executeFilter();
+      });
+      document.getElementById("filter-city").addEventListener("change", executeFilter);
+      document.getElementById("filter-subtype").addEventListener("change", () => {
+        document.getElementById("filter-type").value = "all";
+        executeFilter();
+      });
+      document.getElementById("filter-type").addEventListener("change", () => {
+        document.getElementById("filter-subtype").value = "all";
+        executeFilter();
+      });
+      document.getElementById("filter-status").addEventListener("change", executeFilter);
+      document.getElementById("filter-price").addEventListener("change", executeFilter);
+      document.getElementById("filter-keyword").addEventListener("input", executeFilter);
+      document.getElementById("btn-reset-filters").addEventListener("click", resetAll);
+
+      document.addEventListener("DOMContentLoaded", () => {
+        checkMobile();
+        syncFormToParams(getQueryParams());
+        executeFilter();
+      });
+    })();
+  </script>
+</body>
+</html>

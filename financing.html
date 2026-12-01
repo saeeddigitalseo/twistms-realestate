@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Property Installment Calculator | Twistms Real Estate Pakistan</title>
+  <meta name="description" content="Estimate down payments and monthly installments for houses, flats, residential &amp; commercial plots, offices, and land in Pakistan. Clear PKR Lakh and Crore calculations.">
+  <meta name="theme-color" content="#263119">
+  <link rel="canonical" href="https://twistms-realestate.netlify.app/financing.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Twistms Real Estate">
+  <meta property="og:url" content="https://twistms-realestate.netlify.app/financing.html">
+  <meta property="og:title" content="Property Installment Calculator | Twistms Real Estate">
+  <meta property="og:description" content="Plan your property purchase with instant PKR down payment and monthly installment estimates for homes, plots, and commercial spaces in Pakistan.">
+  <meta property="og:image" content="https://twistms-realestate.netlify.app/assets/images/hero-land.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/jpeg" href="assets/logo/logo-mark.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=9">
+</head>
+<body>
+  <div id="header-placeholder"></div>
+  <main id="main-content" class="section">
+    <div class="container">
+      <div class="section-header" data-animate="fade-up">
+        <span class="section-tagline">Property Financing</span>
+        <h1>Property Installment Calculator</h1>
+        <p class="section-description">Plan your purchase with quick estimates for down payments, remaining balances, and monthly installments across Pakistan.</p>
+      </div>
+      <div class="calc-wrapper" data-animate="zoom">
+        <div class="calc-grid">
+          <form id="detailed-calc-form">
+            <div class="form-group" style="margin-bottom: 1.25rem;">
+              <label for="fin-price" class="form-label">Total Property Price (PKR)</label>
+              <input type="number" id="fin-price" class="form-input" value="5000000" min="500000" step="100000" required>
+              <span id="fin-price-help" style="font-size: 0.85rem; color: var(--color-gold); font-weight: 700; margin-top: 0.3rem;">PKR 50 lakh</span>
+            </div>
+            <div class="form-group" style="margin-bottom: 1.25rem;">
+              <label for="fin-down" class="form-label">Down Payment (%)</label>
+              <select id="fin-down" class="form-select">
+                <option value="15">15%</option>
+                <option value="20">20%</option>
+                <option value="25" selected>25% (Standard)</option>
+                <option value="30">30%</option>
+                <option value="40">40%</option>
+                <option value="50">50%</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+              <label for="fin-tenure" class="form-label">Tenure Duration</label>
+              <select id="fin-tenure" class="form-select">
+                <option value="6">6 Months</option>
+                <option value="12">1 Year (12 Months)</option>
+                <option value="18">1.5 Years (18 Months)</option>
+                <option value="24" selected>2 Years (24 Months)</option>
+                <option value="36">3 Years (36 Months)</option>
+              </select>
+            </div>
+            <p style="font-size: 0.82rem; color: var(--text-muted);">* Calculations are estimates for planning purposes. Final terms depend on the specific scheme.</p>
+          </form>
+          <div class="calc-results-box" aria-live="polite">
+            <span style="font-size: 0.85rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted);">Estimated Monthly Payment</span>
+            <div id="fin-monthly" class="calc-result-number">PKR 1.56 lakh</div>
+            <div style="font-size: 0.95rem; color: var(--text-muted); margin-bottom: 0.5rem;">Down Payment: <strong id="fin-down-amount" style="color: var(--text-main);">PKR 12.5 lakh</strong></div>
+            <div style="font-size: 0.95rem; color: var(--text-muted); margin-bottom: 1.5rem;">Financed Balance: <strong id="fin-balance" style="color: var(--text-main);">PKR 37.5 lakh</strong></div>
+            <button type="button" id="btn-share-financing" class="btn btn-whatsapp btn-block">Inquire on WhatsApp with This Plan</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <div id="footer-placeholder"></div>
+  <script src="js/data.js?v=7"></script>
+  <script src="js/api.js?v=4"></script>
+  <script src="js/components.js?v=3"></script>
+  <script src="js/ui.js?v=4"></script>
+  <script>
+    (function () {
+      const priceInput = document.getElementById("fin-price");
+      const priceHelp = document.getElementById("fin-price-help");
+      const downSelect = document.getElementById("fin-down");
+      const tenureSelect = document.getElementById("fin-tenure");
+      let calc = null;
+      function update() {
+        const val = Number(priceInput.value) || 0;
+        priceHelp.textContent = API.formatPKR(val);
+        calc = API.calculateInstallment(val, downSelect.value, tenureSelect.value);
+        document.getElementById("fin-monthly").textContent = calc.monthlyFormatted;
+        document.getElementById("fin-down-amount").textContent = `${calc.downPaymentFormatted} (${calc.downPercent}%)`;
+        document.getElementById("fin-balance").textContent = calc.balanceFormatted;
+      }
+      priceInput.addEventListener("input", update);
+      downSelect.addEventListener("change", update);
+      tenureSelect.addEventListener("change", update);
+      document.getElementById("btn-share-financing").addEventListener("click", () => {
+        if (!calc) update();
+        API.sendWhatsAppInquiry("financing", {
+          total: calc.totalFormatted, downPayment: calc.downPaymentFormatted, downPercent: calc.downPercent, months: calc.months, monthly: calc.monthlyFormatted
+        });
+      });
+      document.addEventListener("DOMContentLoaded", update);
+    })();
+  </script>
+</body>
+</html>
