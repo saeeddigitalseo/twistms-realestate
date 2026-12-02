@@ -90,28 +90,46 @@ const API = (() => {
     return _fetchPromise;
   }
 
+  let _lastInquiryAt = 0;
+
+  function cleanText(val, maxLen) {
+    if (val == null) return null;
+    const s = String(val).replace(/\s+/g, " ").trim();
+    if (!s) return null;
+    return s.length > maxLen ? s.slice(0, maxLen) : s;
+  }
+
   function saveInquiryToSupabase(inquiryType, data) {
     const cfg = getSbConfig();
     if (!cfg || !cfg.url || !cfg.publishableKey || typeof fetch !== "function") return;
+    if (!data || typeof data !== "object") return;
+
+    // Anti-spam: ignore hidden honeypot fills or rapid-fire duplicate floods (< 4s)
+    if (data._hp) return;
+    const now = Date.now();
+    if (now - _lastInquiryAt < 4000) return;
+    _lastInquiryAt = now;
+
+    const rawMessage =
+      data.message ||
+      data.details ||
+      (inquiryType === "listing"
+        ? `WhatsApp inquiry for ${data.id || ""}: ${data.title || ""}`
+        : inquiryType === "financing"
+          ? `Installment plan: ${data.total || ""} (${data.downPercent || ""}% down, ${data.months || ""} mos, ${data.monthly || ""}/mo)`
+          : null);
 
     const payload = {
-      inquiry_type: inquiryType,
-      name: data.name || null,
-      phone: data.phone || null,
-      city: data.city || null,
-      society: data.society || null,
-      property_code: data.id || null,
-      property_type: data.type || null,
-      size: data.size || null,
-      price: data.price || data.total || null,
-      message:
-        data.message ||
-        data.details ||
-        (inquiryType === "listing"
-          ? `WhatsApp inquiry for ${data.id}: ${data.title || ""}`
-          : inquiryType === "financing"
-            ? `Installment plan: ${data.total} (${data.downPercent}% down, ${data.months} mos, ${data.monthly}/mo)`
-            : null)
+      inquiry_type: cleanText(inquiryType, 32) || "contact",
+      name: cleanText(data.name, 120),
+      phone: cleanText(data.phone, 40),
+      city: cleanText(data.city, 80),
+      society: cleanText(data.society, 160),
+      property_code: cleanText(data.id, 32),
+      property_type: cleanText(data.type, 80),
+      size: cleanText(data.size, 80),
+      price: cleanText(data.price || data.total, 80),
+      message: cleanText(rawMessage, 2000)
     };
 
     try {

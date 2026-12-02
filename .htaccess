@@ -1,0 +1,75 @@
+# =====================================================================
+# Twistms Real Estate — Hostinger (Apache / LiteSpeed) Configuration
+# Clean URLs, HTTPS redirect, SEO-safe security headers, and caching
+# =====================================================================
+
+Options -Indexes
+ServerSignature Off
+
+# Custom 404 Page
+ErrorDocument 404 /404.html
+
+# Block access to hidden files, config files, and repo docs
+<FilesMatch "(^\.|vercel\.json|_headers|README\.md)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# Force HTTPS & Clean URLs (e.g. /admin-desk, /listings, /about)
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Block direct access to .git or any hidden directory
+  RewriteRule (^|/)\. - [F,L]
+
+  # Redirect HTTP to HTTPS (SEO best practice)
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # Serve extensionless clean URLs from matching .html files
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME}.html -f
+  RewriteRule ^(.+?)/?$ $1.html [L]
+</IfModule>
+
+# SEO-Safe Security Headers
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+</IfModule>
+
+# Keep Private Admin Dashboard out of Google Index & Browser Cache
+<Files "admin-desk.html">
+  <IfModule mod_headers.c>
+    Header always set X-Robots-Tag "noindex, nofollow"
+    Header always set Cache-Control "no-store"
+  </IfModule>
+</Files>
+
+# Gzip Compression (Improves Core Web Vitals & SEO Speed)
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css application/javascript application/json image/svg+xml
+</IfModule>
+
+# Browser Caching for Static Assets (HTML stays fresh)
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType text/css "access plus 1 week"
+  ExpiresByType application/javascript "access plus 1 week"
+  ExpiresByType image/jpeg "access plus 1 month"
+  ExpiresByType image/png "access plus 1 month"
+  ExpiresByType image/webp "access plus 1 month"
+  ExpiresByType image/svg+xml "access plus 1 month"
+  ExpiresByType image/x-icon "access plus 1 month"
+</IfModule>
