@@ -413,6 +413,22 @@
         return `${base}-${(code || "").toLowerCase()}`;
       }
 
+      function escapeHtml(val) {
+        return String(val == null ? "" : val)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function safeImgUrl(url) {
+        const s = String(url || "").trim();
+        if (!s) return "assets/images/hero-land.jpg";
+        if (/^(https?:\/\/|assets\/|\/)/i.test(s)) return escapeHtml(s);
+        return "assets/images/hero-land.jpg";
+      }
+
       async function checkAuth() {
         const { data: { session } } = await sb.auth.getSession();
         if (session && session.user) {
@@ -518,29 +534,33 @@
         }
 
         box.innerHTML = filtered.map(p => {
-          const thumb = (p.images && p.images[0] && p.images[0].src) || "assets/images/hero-land.jpg";
+          const thumb = safeImgUrl((p.images && p.images[0] && p.images[0].src) || "assets/images/hero-land.jpg");
           const nextStatus = p.status === "available" ? (p.purpose === "rent" ? "rented" : "sold") : "available";
           const nextStatusLabel = nextStatus === "available" ? "Mark Available" : (nextStatus === "rented" ? "Mark Rented" : "Mark Sold");
+          const safeCode = escapeHtml(p.code);
+          const safeTitle = escapeHtml(p.title);
+          const safePurpose = p.purpose === "rent" ? "rent" : "buy";
+          const safeStatus = escapeHtml(p.status);
           return `
             <div class="prop-row">
-              <img src="${thumb}" alt="${p.title}" class="prop-thumb" loading="lazy">
+              <img src="${thumb}" alt="${safeTitle}" class="prop-thumb" loading="lazy">
               <div class="prop-info">
-                <h3>${p.code} &mdash; ${p.title}</h3>
+                <h3>${safeCode} &mdash; ${safeTitle}</h3>
                 <div class="prop-meta">
-                  <span class="pill ${p.purpose}">${p.purpose === "rent" ? "For Rent" : "For Sale"}</span>
-                  <span class="pill ${p.status}">${p.status}</span>
+                  <span class="pill ${safePurpose}">${safePurpose === "rent" ? "For Rent" : "For Sale"}</span>
+                  <span class="pill ${safeStatus}">${safeStatus}</span>
                   ${p.featured ? `<span class="pill featured">Featured</span>` : ""}
-                  <strong>${p.price_formatted}</strong>
-                  <span>${p.size_display} &middot; ${p.society}, ${p.city}</span>
+                  <strong>${escapeHtml(p.price_formatted)}</strong>
+                  <span>${escapeHtml(p.size_display)} &middot; ${escapeHtml(p.society)}, ${escapeHtml(p.city)}</span>
                   <span>${(p.images || []).length} photos</span>
                 </div>
               </div>
               <div class="prop-row-actions">
-                <a href="listing.html?id=${encodeURIComponent(p.code)}" target="_blank" class="btn-xs">View</a>
-                <button type="button" class="btn-xs" data-act="edit" data-code="${p.code}">Edit</button>
-                <button type="button" class="btn-xs" data-act="status" data-code="${p.code}" data-next="${nextStatus}">${nextStatusLabel}</button>
-                <button type="button" class="btn-xs" data-act="featured" data-code="${p.code}">${p.featured ? "Unfeature" : "Feature"}</button>
-                <button type="button" class="btn-xs danger" data-act="delete" data-code="${p.code}">Delete</button>
+                <a href="listing.html?id=${encodeURIComponent(p.code)}" target="_blank" rel="noopener noreferrer" class="btn-xs">View</a>
+                <button type="button" class="btn-xs" data-act="edit" data-code="${safeCode}">Edit</button>
+                <button type="button" class="btn-xs" data-act="status" data-code="${safeCode}" data-next="${nextStatus}">${nextStatusLabel}</button>
+                <button type="button" class="btn-xs" data-act="featured" data-code="${safeCode}">${p.featured ? "Unfeature" : "Feature"}</button>
+                <button type="button" class="btn-xs danger" data-act="delete" data-code="${safeCode}">Delete</button>
               </div>
             </div>
           `;
@@ -583,38 +603,40 @@
           return;
         }
         box.innerHTML = filtered.map(i => {
-          const dt = new Date(i.created_at).toLocaleString("en-PK", { dateStyle: "medium", timeStyle: "short" });
+          const dt = escapeHtml(new Date(i.created_at).toLocaleString("en-PK", { dateStyle: "medium", timeStyle: "short" }));
           const cleanPhone = (i.phone || "").replace(/[^0-9+]/g, "");
           const waNum = cleanPhone.startsWith("0") ? "92" + cleanPhone.slice(1) : cleanPhone.replace(/^\+/, "");
+          const safeStatus = escapeHtml(i.status);
+          const safeId = escapeHtml(i.id);
           return `
             <div class="inq-card">
               <div class="inq-top">
                 <div>
-                  <span class="pill ${i.status}">${i.status}</span>
-                  <span class="pill buy">${i.inquiry_type}</span>
-                  ${i.property_code ? `<span class="pill featured">${i.property_code}</span>` : ""}
-                  <strong style="margin-left:0.35rem;">${i.name || "Website Visitor"}</strong>
+                  <span class="pill ${safeStatus}">${safeStatus}</span>
+                  <span class="pill buy">${escapeHtml(i.inquiry_type)}</span>
+                  ${i.property_code ? `<span class="pill featured">${escapeHtml(i.property_code)}</span>` : ""}
+                  <strong style="margin-left:0.35rem;">${escapeHtml(i.name || "Website Visitor")}</strong>
                 </div>
                 <span style="font-size:0.8rem; color:var(--text-muted);">${dt}</span>
               </div>
               <div class="prop-meta">
-                ${i.phone ? `<span>Phone: <strong>${i.phone}</strong></span>` : ""}
-                ${i.city ? `<span>City: <strong>${i.city}</strong></span>` : ""}
-                ${i.society ? `<span>Area: <strong>${i.society}</strong></span>` : ""}
-                ${i.property_type ? `<span>Type: <strong>${i.property_type}</strong></span>` : ""}
-                ${i.size ? `<span>Size: <strong>${i.size}</strong></span>` : ""}
-                ${i.price ? `<span>Price: <strong>${i.price}</strong></span>` : ""}
+                ${i.phone ? `<span>Phone: <strong>${escapeHtml(i.phone)}</strong></span>` : ""}
+                ${i.city ? `<span>City: <strong>${escapeHtml(i.city)}</strong></span>` : ""}
+                ${i.society ? `<span>Area: <strong>${escapeHtml(i.society)}</strong></span>` : ""}
+                ${i.property_type ? `<span>Type: <strong>${escapeHtml(i.property_type)}</strong></span>` : ""}
+                ${i.size ? `<span>Size: <strong>${escapeHtml(i.size)}</strong></span>` : ""}
+                ${i.price ? `<span>Price: <strong>${escapeHtml(i.price)}</strong></span>` : ""}
               </div>
-              ${i.message ? `<div class="inq-msg">${i.message}</div>` : ""}
+              ${i.message ? `<div class="inq-msg">${escapeHtml(i.message)}</div>` : ""}
               <div class="inq-actions">
-                ${cleanPhone ? `<a href="tel:${cleanPhone}" class="btn-xs">Call</a>` : ""}
-                ${waNum ? `<a href="https://wa.me/${waNum}" target="_blank" rel="noopener noreferrer" class="btn-xs wa">WhatsApp Reply</a>` : ""}
-                <select class="btn-xs" data-inq-status="${i.id}" aria-label="Inquiry Status">
+                ${cleanPhone ? `<a href="tel:${escapeHtml(cleanPhone)}" class="btn-xs">Call</a>` : ""}
+                ${waNum ? `<a href="https://wa.me/${escapeHtml(waNum)}" target="_blank" rel="noopener noreferrer" class="btn-xs wa">WhatsApp Reply</a>` : ""}
+                <select class="btn-xs" data-inq-status="${safeId}" aria-label="Inquiry Status">
                   <option value="new" ${i.status === "new" ? "selected" : ""}>Status: New</option>
                   <option value="contacted" ${i.status === "contacted" ? "selected" : ""}>Status: Contacted</option>
                   <option value="closed" ${i.status === "closed" ? "selected" : ""}>Status: Closed</option>
                 </select>
-                <button type="button" class="btn-xs danger" data-inq-delete="${i.id}">Delete</button>
+                <button type="button" class="btn-xs danger" data-inq-delete="${safeId}">Delete</button>
               </div>
             </div>
           `;
@@ -669,7 +691,7 @@
         const grid = document.getElementById("photo-preview-grid");
         grid.innerHTML = modalImages.map((img, i) => `
           <div class="photo-preview-item">
-            <img src="${img.src}" alt="${img.alt || "Property photo"}">
+            <img src="${safeImgUrl(img.src)}" alt="${escapeHtml(img.alt || "Property photo")}">
             <button type="button" class="photo-remove-btn" data-rm-img="${i}" title="Remove photo">&times;</button>
           </div>
         `).join("");
