@@ -23,7 +23,9 @@
 
   function isActive(href, currentPath) {
     const parts = href.split("?");
-    if (parts[0] !== currentPath) return false;
+    const a = parts[0].replace(/\.html$/i, "") || "index";
+    const b = (currentPath || "index").replace(/\.html$/i, "") || "index";
+    if (a !== b) return false;
     return parts[1] ? window.location.search.indexOf(parts[1]) !== -1 : true;
   }
 
