@@ -64,7 +64,8 @@
   </main>
   <div id="footer-placeholder"></div>
   <script src="js/data.js?v=7"></script>
-  <script src="js/api.js?v=4"></script>
+  <script src="js/supabase-config.js?v=1"></script>
+  <script src="js/api.js?v=5"></script>
   <script src="js/components.js?v=3"></script>
   <script src="js/ui.js?v=4"></script>
   <script>
@@ -89,9 +90,9 @@
         document.head.appendChild(ld);
         document.getElementById("bc-title").textContent = plot.title;
         const isRent = (plot.purpose || "buy") === "rent";
-        const isAvail = plot.status.toLowerCase() === "available";
-        const statusLabel = !isAvail ? "Sold" : (isRent ? "For Rent" : "For Sale");
-        const statusClass = !isAvail ? "sold" : (isRent ? "rent" : "available");
+        const st = (plot.status || "available").toLowerCase();
+        const statusLabel = st === "rented" ? "Rented" : (st === "sold" ? "Sold" : (isRent ? "For Rent" : "For Sale"));
+        const statusClass = st === "available" ? (isRent ? "rent" : "available") : "sold";
         const imgs = (plot.images && plot.images.length) ? plot.images : [{ src: "assets/images/hero-land.jpg", alt: plot.title, caption: "Sample image" }];
         const tags = (plot.tags || []).map(t => `<span class="tag-chip">${t}</span>`).join("");
 

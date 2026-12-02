@@ -171,7 +171,8 @@
   </main>
   <div id="footer-placeholder"></div>
   <script src="js/data.js?v=7"></script>
-  <script src="js/api.js?v=4"></script>
+  <script src="js/supabase-config.js?v=1"></script>
+  <script src="js/api.js?v=5"></script>
   <script src="js/components.js?v=3"></script>
   <script src="js/ui.js?v=4"></script>
   <script>
@@ -241,9 +242,9 @@
 
       function createCard(item, idx) {
         const isRent = (item.purpose || "buy") === "rent";
-        const isAvail = item.status.toLowerCase() === "available";
-        const statusClass = !isAvail ? "sold" : (isRent ? "rent" : "available");
-        const statusLabel = !isAvail ? "Sold" : (isRent ? "For Rent" : "For Sale");
+        const st = (item.status || "available").toLowerCase();
+        const statusClass = st === "available" ? (isRent ? "rent" : "available") : "sold";
+        const statusLabel = st === "rented" ? "Rented" : (st === "sold" ? "Sold" : (isRent ? "For Rent" : "For Sale"));
         const imgs = (item.images && item.images.length) ? item.images : [{ src: "assets/images/hero-land.jpg", alt: item.title, caption: "Sample image" }];
         const slidesHtml = imgs.map(im => `<img src="${im.src}" alt="${im.alt || item.title}" data-caption="${im.caption || "Sample image"}" class="listing-image card-slide" loading="lazy">`).join("");
         const dotsHtml = imgs.length > 1
@@ -311,7 +312,7 @@
           container.querySelectorAll(".btn-quick-wa").forEach(b => {
             b.addEventListener("click", e => {
               e.stopPropagation();
-              const target = SITE_DATA.listings.find(l => l.id === b.getAttribute("data-id"));
+              const target = API.findListingSync(b.getAttribute("data-id"));
               if (target) {
                 API.sendWhatsAppInquiry("listing", {
                   id: target.id, title: target.title, price: target.price.formatted, society: target.society, city: target.city

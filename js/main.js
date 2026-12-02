@@ -60,7 +60,7 @@
     container.querySelectorAll(".btn-feat-wa").forEach(btn => {
       btn.addEventListener("click", e => {
         e.stopPropagation();
-        const target = SITE_DATA.listings.find(l => l.id === btn.getAttribute("data-id"));
+        const target = API.findListingSync(btn.getAttribute("data-id"));
         if (target) {
           API.sendWhatsAppInquiry("listing", {
             id: target.id,
