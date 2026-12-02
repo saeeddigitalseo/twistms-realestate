@@ -1,5 +1,5 @@
 # =====================================================================
-# Twistms Real Estate — Hostinger (Apache / LiteSpeed) Configuration
+# Twistms Real Estate â€” Hostinger (Apache / LiteSpeed) Configuration
 # Clean URLs, HTTPS redirect, SEO-safe security headers, and caching
 # =====================================================================
 
@@ -10,7 +10,7 @@ ServerSignature Off
 ErrorDocument 404 /404.html
 
 # Block access to hidden files, config files, and repo docs
-<FilesMatch "(^\.|vercel\.json|_headers|README\.md)$">
+<FilesMatch "(^\.|vercel\.json|README\.md)$">
   <IfModule mod_authz_core.c>
     Require all denied
   </IfModule>
