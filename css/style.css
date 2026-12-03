@@ -1127,6 +1127,12 @@ body.drawer-open {
   flex-shrink: 0;
 }
 
+@media (min-width: 769px) and (max-width: 1420px) {
+  .footer-bottom {
+    padding-right: 4.5rem;
+  }
+}
+
 @media (max-width: 640px) {
   .footer-credit {
     border-radius: 12px;
