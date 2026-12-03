@@ -28,6 +28,8 @@ const SITE_DATA = {
   contact: {
     phoneFormatted: "+92 329 0017130",
     phoneTel: "tel:+923290017130",
+    email: "info@twistmsproperties.com",
+    emailHref: "mailto:info@twistmsproperties.com",
     whatsappRaw: "923290017130",
     whatsappUrl: "https://wa.me/923290017130",
     whatsappCommunity: "https://chat.whatsapp.com/JgFlGH9YX55JgjjjMsYgKS?s=cl&p=a&iam=2",
