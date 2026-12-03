@@ -27,6 +27,10 @@ ErrorDocument 404 /404.html
   # Block direct access to .git or any hidden directory
   RewriteRule (^|/)\. - [F,L]
 
+  # Redirect www to non-www over HTTPS (single-hop 301 for SEO)
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+
   # Redirect HTTP to HTTPS (SEO best practice)
   RewriteCond %{HTTPS} !=on
   RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
