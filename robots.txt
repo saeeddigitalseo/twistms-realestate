@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /404.html
 
-Sitemap: https://twistms-realestate.vercel.app/sitemap.xml
+Sitemap: https://twistmsproperties.com/sitemap.xml
