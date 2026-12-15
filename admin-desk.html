@@ -92,6 +92,12 @@
     .photo-preview-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .photo-remove-btn { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%; border: 0; background: rgba(185,28,28,0.9); color: #fff; font-weight: 700; cursor: pointer; line-height: 1; font-size: 0.85rem; }
     .empty-state { text-align: center; padding: 3rem 1rem; background: var(--bg-surface); border: 1px dashed var(--border-color); border-radius: var(--radius-md); color: var(--text-muted); }
+    .login-contact-note { margin-top: 1.35rem; padding-top: 1.1rem; border-top: 1px solid var(--border-color-subtle); text-align: center; font-size: 0.86rem; color: var(--text-muted); line-height: 1.5; }
+    .admin-email-link { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--color-primary); font-weight: 600; text-decoration: none; transition: color 0.18s ease; }
+    .admin-email-link:hover { color: var(--color-gold-hover); text-decoration: underline; text-underline-offset: 3px; }
+    [data-theme="dark"] .admin-email-link { color: var(--color-gold-light); }
+    .admin-footer { margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem 1.25rem; font-size: 0.85rem; color: var(--text-muted); }
+    .admin-footer-contact { display: inline-flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
   </style>
 </head>
 <body>
@@ -121,7 +127,7 @@
       <form id="admin-login-form">
         <div class="form-group" style="margin-bottom:1rem;">
           <label for="login-email" class="form-label">Admin Email</label>
-          <input type="email" id="login-email" class="form-input" placeholder="admin@twistms.com" required autocomplete="username">
+          <input type="email" id="login-email" class="form-input" placeholder="twistms.pk@gmail.com" required autocomplete="username">
         </div>
         <div class="form-group" style="margin-bottom:1.35rem;">
           <label for="login-password" class="form-label">Password</label>
@@ -129,6 +135,13 @@
         </div>
         <button type="submit" id="btn-login-submit" class="btn btn-primary btn-block">Sign In to Dashboard</button>
       </form>
+      <div class="login-contact-note">
+        Need access or direct support? Contact<br>
+        <a href="mailto:twistms.pk@gmail.com?subject=Twistms%20Admin%20Support" class="admin-email-link">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          <span>twistms.pk@gmail.com</span>
+        </a>
+      </div>
     </section>
 
     <!-- DASHBOARD VIEW -->
@@ -182,6 +195,17 @@
         </div>
         <div id="admin-inquiries-list" class="prop-list"></div>
       </div>
+
+      <footer class="admin-footer">
+        <span>Twistms Real Estate &bull; Admin Desk</span>
+        <div class="admin-footer-contact">
+          <span>Direct Contact:</span>
+          <a href="mailto:twistms.pk@gmail.com?subject=Twistms%20Admin%20Inquiry" class="admin-email-link">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            <span>twistms.pk@gmail.com</span>
+          </a>
+        </div>
+      </footer>
     </section>
   </main>
 

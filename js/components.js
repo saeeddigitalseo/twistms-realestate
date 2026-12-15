@@ -157,9 +157,10 @@
                 <strong>Phone / WhatsApp:</strong><br>
                 <a href="${SITE_DATA.contact.phoneTel}" style="color:var(--color-gold); font-weight:700;">${SITE_DATA.contact.phoneFormatted}</a>
               </p>
-              <p style="font-size:0.9rem; margin-bottom:0.65rem;">
+              <p style="font-size:0.9rem; margin-bottom:0.65rem; line-height:1.55;">
                 <strong>Email:</strong><br>
-                <a href="${SITE_DATA.contact.emailHref}" style="color:var(--color-gold); font-weight:600; word-break:break-word;">${SITE_DATA.contact.email}</a>
+                <a href="${SITE_DATA.contact.emailHref}" style="color:var(--color-gold); font-weight:600; word-break:break-word;">${SITE_DATA.contact.email}</a><br>
+                <a href="${SITE_DATA.contact.secondaryEmailHref}" style="color:var(--color-gold); font-weight:600; word-break:break-word;">${SITE_DATA.contact.secondaryEmail}</a>
               </p>
               <div class="footer-office">
                 <strong>Lahore Office (HQ)</strong>
