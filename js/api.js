@@ -12,7 +12,26 @@ const API = (() => {
     return window.SUPABASE_CONFIG || null;
   }
 
+  function inferLoc(city, society) {
+    if (window.PK_LOCATIONS && typeof window.PK_LOCATIONS.inferLocation === "function") {
+      return window.PK_LOCATIONS.inferLocation(city, society);
+    }
+    return { province: "", division: "", district: "", tehsil: "" };
+  }
+
+  function enrichItemLocation(item) {
+    if (item.province && item.division && item.district && item.tehsil) return item;
+    const inf = inferLoc(item.city, item.society);
+    return Object.assign({}, item, {
+      province: item.province || inf.province,
+      division: item.division || inf.division,
+      district: item.district || inf.district,
+      tehsil: item.tehsil || inf.tehsil
+    });
+  }
+
   function mapDbRow(row) {
+    const inf = inferLoc(row.city, row.society);
     return {
       id: row.code,
       title: row.title,
@@ -21,6 +40,10 @@ const API = (() => {
       type: row.type || "residential",
       categoryGroup: row.category_group || "plots",
       subtype: row.subtype || "residential-plots",
+      province: row.province || inf.province,
+      division: row.division || inf.division,
+      district: row.district || inf.district,
+      tehsil: row.tehsil || inf.tehsil,
       city: row.city || "",
       society: row.society || "",
       size: {
@@ -54,7 +77,7 @@ const API = (() => {
 
     const cfg = getSbConfig();
     if (!cfg || !cfg.url || !cfg.publishableKey || typeof fetch !== "function") {
-      _cache = [...SITE_DATA.listings];
+      _cache = SITE_DATA.listings.map(enrichItemLocation);
       return _cache;
     }
 
@@ -75,12 +98,12 @@ const API = (() => {
         if (Array.isArray(rows) && rows.length > 0) {
           _cache = rows.map(mapDbRow);
         } else {
-          _cache = [...SITE_DATA.listings];
+          _cache = SITE_DATA.listings.map(enrichItemLocation);
         }
         return _cache;
       })
       .catch(() => {
-        _cache = [...SITE_DATA.listings];
+        _cache = SITE_DATA.listings.map(enrichItemLocation);
         return _cache;
       })
       .finally(() => {
@@ -123,6 +146,10 @@ const API = (() => {
       inquiry_type: cleanText(inquiryType, 32) || "contact",
       name: cleanText(data.name, 120),
       phone: cleanText(data.phone, 40),
+      province: cleanText(data.province, 80),
+      division: cleanText(data.division, 100),
+      district: cleanText(data.district, 80),
+      tehsil: cleanText(data.tehsil, 80),
       city: cleanText(data.city, 80),
       society: cleanText(data.society, 160),
       property_code: cleanText(data.id, 32),
@@ -156,6 +183,26 @@ const API = (() => {
         results = results.filter(
           item => (item.purpose || "buy").toLowerCase() === p
         );
+      }
+
+      if (filters.province && filters.province !== "all") {
+        const pv = filters.province.toLowerCase();
+        results = results.filter(item => (item.province || "").toLowerCase() === pv);
+      }
+
+      if (filters.division && filters.division !== "all") {
+        const dv = filters.division.toLowerCase();
+        results = results.filter(item => (item.division || "").toLowerCase() === dv);
+      }
+
+      if (filters.district && filters.district !== "all") {
+        const dt = filters.district.toLowerCase();
+        results = results.filter(item => (item.district || "").toLowerCase() === dt);
+      }
+
+      if (filters.tehsil && filters.tehsil !== "all") {
+        const th = filters.tehsil.toLowerCase();
+        results = results.filter(item => (item.tehsil || "").toLowerCase() === th);
       }
 
       if (filters.city && filters.city !== "all") {
@@ -239,6 +286,10 @@ const API = (() => {
             item.title.toLowerCase().includes(q) ||
             item.society.toLowerCase().includes(q) ||
             item.city.toLowerCase().includes(q) ||
+            (item.province || "").toLowerCase().includes(q) ||
+            (item.division || "").toLowerCase().includes(q) ||
+            (item.district || "").toLowerCase().includes(q) ||
+            (item.tehsil || "").toLowerCase().includes(q) ||
             item.id.toLowerCase().includes(q) ||
             (item.subtype || "").replace(/-/g, " ").includes(q) ||
             (item.categoryGroup || "").includes(q)
@@ -320,11 +371,13 @@ const API = (() => {
           `• Link: ${window.location.href}\n\n` +
           `Please share further details.`;
       } else if (inquiryType === "sell") {
+        const regParts = [data.tehsil, data.district, data.division, data.province].filter(Boolean).join(", ");
         message =
           `Hello Twistms Real Estate,\n\n` +
           `I want to list my property:\n` +
           `• Name: ${data.name}\n` +
           `• Phone: ${data.phone}\n` +
+          (regParts ? `• Region: ${regParts}\n` : "") +
           `• City: ${data.city}\n` +
           `• Society / Location: ${data.society}\n` +
           `• Property Type: ${data.type}\n` +
@@ -333,11 +386,13 @@ const API = (() => {
           `• Details: ${data.details || "None provided"}\n\n` +
           `Please contact me regarding this property.`;
       } else if (inquiryType === "contact") {
+        const regParts = [data.tehsil, data.district, data.division, data.province].filter(Boolean).join(", ");
         message =
           `Hello Twistms Real Estate,\n\n` +
           `Inquiry from Website:\n` +
           `• Name: ${data.name}\n` +
           `• Phone: ${data.phone}\n` +
+          (regParts ? `• Region: ${regParts}\n` : "") +
           `• City: ${data.city || "Not specified"}\n` +
           `• Message: ${data.message}\n\n` +
           `Thank you.`;

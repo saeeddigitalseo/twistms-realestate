@@ -21,12 +21,13 @@
     container.innerHTML = featured.map((item, idx) => {
       const statusClass = item.status.toLowerCase() === "available" ? "available" : "sold";
       const statusLabel = item.status.toLowerCase() === "available" ? "For Sale" : "Sold";
-      const imgs = (item.images && item.images.length) ? item.images : [{ src: "assets/images/hero-land.jpg", alt: item.title, caption: "Sample image" }];
-      const slidesHtml = imgs.map(im => `<img src="${im.src}" alt="${im.alt || item.title}" data-caption="${im.caption || "Sample image"}" class="listing-image card-slide" loading="lazy">`).join("");
+      const rawImgs = (item.images && item.images.length) ? item.images : [{ src: "assets/images/hero-land.jpg", alt: item.title, caption: "Sample image" }];
+      const imgs = rawImgs.slice(0, 5);
+      const slidesHtml = imgs.map((im, i) => `<img src="${im.src}" alt="${im.alt || item.title}" data-caption="${im.caption || "Sample image"}" class="listing-image card-slide" loading="lazy" decoding="async">`).join("");
       const dotsHtml = imgs.length > 1
         ? `<button type="button" class="card-nav-btn prev" aria-label="Previous photo">&#8249;</button>
            <button type="button" class="card-nav-btn next" aria-label="Next photo">&#8250;</button>
-           <div class="card-dots" role="tablist" aria-label="Listing photos">${imgs.map((_, i) => `<button type="button" class="card-dot ${i === 0 ? "active" : ""}" data-slide-to="${i}" aria-label="Photo ${i + 1}"></button>`).join("")}</div>
+           <div class="card-dots" role="tablist" aria-label="Listing photos">${imgs.slice(0, 2).map((_, i) => `<button type="button" class="card-dot ${i === 0 ? "active" : ""}" data-slide-to="${i}" aria-label="Photo ${i + 1}"></button>`).join("")}</div>
            <span class="card-photo-count">1 / ${imgs.length}</span>`
         : "";
       const tags = (item.tags || []).map(t => `<span class="tag-chip">${t}</span>`).join("");
@@ -248,11 +249,36 @@
       });
     });
 
-    // 4. Clean Form Submit (Buy & Rent -> listings.html)
+    // 4. Cascading Province Buttons -> Division -> District -> Tehsil
+    const provBtns = form.querySelectorAll(".zsearch-prov-btn");
+    const heroCascade = window.PK_LOCATIONS
+      ? window.PK_LOCATIONS.initCascade({
+          mode: "filter",
+          provinceEl: document.getElementById("search-province"),
+          divisionEl: document.getElementById("search-division"),
+          districtEl: document.getElementById("search-district"),
+          tehsilEl: document.getElementById("search-tehsil"),
+          onChange: vals => {
+            provBtns.forEach(b => {
+              b.classList.toggle("active", b.getAttribute("data-province") === vals.province);
+            });
+          }
+        })
+      : null;
+
+    provBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const prov = btn.getAttribute("data-province") || "all";
+        provBtns.forEach(b => b.classList.toggle("active", b === btn));
+        if (heroCascade) heroCascade.setValues({ province: prov }, false);
+      });
+    });
+
+    // 5. Clean Form Submit (Buy & Rent -> listings.html)
     form.addEventListener("submit", e => {
       e.preventDefault();
       const mode = modeInput ? modeInput.value : "buy";
-      const city = document.getElementById("search-city")?.value || "all";
+      const reg = heroCascade ? heroCascade.getValues() : { province: "all", division: "all", district: "all", tehsil: "all" };
       const type = typeInput ? typeInput.value : "all";
       const subtype = subtypeInput ? subtypeInput.value : "";
       const loc = (document.getElementById("search-location")?.value || "").trim();
@@ -262,8 +288,11 @@
 
       const qs = new URLSearchParams();
       qs.set("purpose", mode === "rent" ? "rent" : "buy");
-      if (city && city !== "all") qs.set("city", city);
-      if (subtype) {
+      if (reg.province && reg.province !== "all") qs.set("province", reg.province);
+      if (reg.division && reg.division !== "all") qs.set("division", reg.division);
+      if (reg.district && reg.district !== "all") qs.set("district", reg.district);
+      if (reg.tehsil && reg.tehsil !== "all") qs.set("tehsil", reg.tehsil);
+      if (subtype && subtype !== "all") {
         qs.set("subtype", subtype);
       } else if (type && type !== "all") {
         qs.set("type", type);

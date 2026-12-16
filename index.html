@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Build Your Dream. Live Your Legacy. | Twistms Real Estate Pakistan</title>
+  <title>Build Your Dream. Live Your Legacy. | Twistms Properties Pakistan</title>
   <meta name="description" content="Find verified homes, houses, flats, residential &amp; commercial plots, offices, shops, and agricultural land for sale and rent across Pakistan with Twistms Real Estate. Offices in Lahore &amp; Islamabad. Call +92 329 0017130.">
   <meta name="theme-color" content="#263119">
   <link rel="canonical" href="https://twistmsproperties.com/">
@@ -11,11 +11,11 @@
   <meta property="og:site_name" content="Twistms Real Estate">
   <meta property="og:locale" content="en_PK">
   <meta property="og:url" content="https://twistmsproperties.com/">
-  <meta property="og:title" content="Find Property for Sale and Rent in Pakistan | Twistms Real Estate">
+  <meta property="og:title" content="Build Your Dream. Live Your Legacy. | Twistms Properties Pakistan">
   <meta property="og:description" content="Buy, sell, or rent homes, plots, commercial offices, shops, and land across Pakistan with Twistms Real Estate.">
   <meta property="og:image" content="https://twistmsproperties.com/assets/images/hero-land.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Find Property for Sale and Rent in Pakistan | Twistms Real Estate">
+  <meta name="twitter:title" content="Build Your Dream. Live Your Legacy. | Twistms Properties Pakistan">
   <meta name="twitter:description" content="Explore verified homes, flats, plots, commercial spaces, and land for sale and rent across Pakistan.">
   <meta name="twitter:image" content="https://twistmsproperties.com/assets/images/hero-land.jpg">
   <link rel="icon" type="image/jpeg" href="assets/logo/logo-mark.jpg">
@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=12">
+  <link rel="stylesheet" href="css/style.css?v=13">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -130,10 +130,11 @@
       <div class="search-card zsearch-card hero-reveal" style="--d:.9s">
         <form id="hero-search-form" class="zsearch-form" action="listings.html" method="GET">
           <input type="hidden" id="search-mode" name="mode" value="buy">
-          <input type="hidden" id="search-type" name="type" value="residential">
-          <input type="hidden" id="search-subtype" name="subtype" value="all-homes">
+          <input type="hidden" id="search-type" name="type" value="all">
+          <input type="hidden" id="search-subtype" name="subtype" value="all">
+          <select id="search-province" name="province" hidden aria-label="Province"></select>
 
-          <!-- Row 1: Buy/Rent + City & Location + Property Type Dropdown -->
+          <!-- Row 1: Buy/Rent + Location Search + Property Type Dropdown -->
           <div class="zsearch-row-top">
             <div class="zsearch-mode" role="group" aria-label="Buy or Rent">
               <button type="button" class="zsearch-mode-btn active" data-mode="buy" aria-pressed="true">Buy</button>
@@ -141,27 +142,15 @@
             </div>
 
             <div class="zsearch-loc-box">
-              <select id="search-city" name="city" class="zsearch-city-select" aria-label="Select City">
-                <option value="all">All Cities</option>
-                <option value="Lahore">Lahore</option>
-                <option value="Islamabad">Islamabad</option>
-                <option value="Rawalpindi">Rawalpindi</option>
-                <option value="Faisalabad">Faisalabad</option>
-                <option value="Sialkot">Sialkot</option>
-                <option value="Karachi">Karachi</option>
-                <option value="Multan">Multan</option>
-                <option value="Peshawar">Peshawar</option>
-              </select>
-              <span class="zsearch-loc-divider" aria-hidden="true"></span>
               <span class="zsearch-loc-icon" aria-hidden="true">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
               </span>
-              <input type="text" id="search-location" name="search" class="zsearch-loc-input" placeholder="Search locations" aria-label="Search locations">
+              <input type="text" id="search-location" name="search" class="zsearch-loc-input" placeholder="Search society, phase, sector, or code..." aria-label="Search locations">
             </div>
 
             <div class="zsearch-type-wrap" id="zsearch-type-wrap">
               <button type="button" id="zsearch-type-trigger" class="zsearch-type-trigger" aria-expanded="false" aria-controls="zsearch-type-popover">
-                <span id="zsearch-type-label">Homes</span>
+                <span id="zsearch-type-label">All Property Types</span>
                 <svg class="zsearch-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
               </button>
 
@@ -284,7 +273,31 @@
             </div>
           </div>
 
-          <!-- Row 2: Area Size + Beds & Baths (Homes) + Price Range + Search Button -->
+          <!-- Row 2: Province Buttons + Division / District / Tehsil Cascade -->
+          <div class="zsearch-provinces" id="zsearch-provinces" role="group" aria-label="Select Province or Territory">
+            <button type="button" class="zsearch-prov-btn active" data-province="all">All Pakistan</button>
+            <button type="button" class="zsearch-prov-btn" data-province="Punjab">Punjab</button>
+            <button type="button" class="zsearch-prov-btn" data-province="Sindh">Sindh</button>
+            <button type="button" class="zsearch-prov-btn" data-province="Khyber Pakhtunkhwa">KP</button>
+            <button type="button" class="zsearch-prov-btn" data-province="Balochistan">Balochistan</button>
+            <button type="button" class="zsearch-prov-btn" data-province="Azad Jammu &amp; Kashmir">AJK</button>
+            <button type="button" class="zsearch-prov-btn" data-province="Gilgit-Baltistan">Gilgit-Baltistan</button>
+            <button type="button" class="zsearch-prov-btn" data-province="Islamabad Capital Territory">Islamabad</button>
+          </div>
+
+          <div class="zsearch-row-region">
+            <div class="zsearch-field">
+              <select id="search-division" name="division" class="zsearch-field-select" aria-label="Select Division"></select>
+            </div>
+            <div class="zsearch-field">
+              <select id="search-district" name="district" class="zsearch-field-select" aria-label="Select District"></select>
+            </div>
+            <div class="zsearch-field">
+              <select id="search-tehsil" name="tehsil" class="zsearch-field-select" aria-label="Select Tehsil"></select>
+            </div>
+          </div>
+
+          <!-- Row 3: Area Size + Beds & Baths (Homes) + Price Range + Search Button -->
           <div class="zsearch-row-bottom" id="zsearch-row-bottom">
             <div class="zsearch-field">
               <select id="search-size" name="size" class="zsearch-field-select" aria-label="Area Size">
@@ -326,13 +339,35 @@
     <!-- CITY TICKER -->
     <div class="marquee" aria-hidden="true">
       <div class="marquee-track">
-        <span>Lahore</span><i></i><span>Islamabad</span><i></i><span>Rawalpindi</span><i></i><span>Faisalabad</span><i></i><span>Sialkot</span><i></i><span>Karachi</span><i></i><span>Multan</span><i></i><span>Peshawar</span><i></i>
-        <span>Lahore</span><i></i><span>Islamabad</span><i></i><span>Rawalpindi</span><i></i><span>Faisalabad</span><i></i><span>Sialkot</span><i></i><span>Karachi</span><i></i><span>Multan</span><i></i><span>Peshawar</span><i></i>
+        <span>Lahore</span><i></i><span>Islamabad</span><i></i><span>Karachi</span><i></i><span>Peshawar</span><i></i><span>Kohat</span><i></i><span>Rawalpindi</span><i></i><span>Multan</span><i></i><span>Quetta</span><i></i><span>Faisalabad</span><i></i><span>Sialkot</span><i></i><span>Hyderabad</span><i></i><span>Bahawalpur</span><i></i><span>Gwadar</span><i></i><span>Muzaffarabad</span><i></i><span>Gilgit</span><i></i>
+        <span>Lahore</span><i></i><span>Islamabad</span><i></i><span>Karachi</span><i></i><span>Peshawar</span><i></i><span>Kohat</span><i></i><span>Rawalpindi</span><i></i><span>Multan</span><i></i><span>Quetta</span><i></i><span>Faisalabad</span><i></i><span>Sialkot</span><i></i><span>Hyderabad</span><i></i><span>Bahawalpur</span><i></i><span>Gwadar</span><i></i><span>Muzaffarabad</span><i></i><span>Gilgit</span><i></i>
       </div>
     </div>
 
+    <!-- FEATURED -->
+    <section class="section" aria-labelledby="featured-heading">
+      <div class="container">
+        <div class="section-header section-header--split" data-animate="fade-up">
+          <div>
+            <span class="section-tagline">Featured Inventory</span>
+            <h2 id="featured-heading" class="section-title">Featured properties across Pakistan</h2>
+            <p class="section-description">Hand-picked residential, commercial, agricultural, and industrial properties with transparent PKR pricing.</p>
+          </div>
+          <div class="chip-row" role="group" aria-label="Filter featured properties by category">
+            <button type="button" class="chip active" data-filter="all">All</button>
+            <button type="button" class="chip" data-filter="residential">Residential</button>
+            <button type="button" class="chip" data-filter="agricultural">Agricultural</button>
+            <button type="button" class="chip" data-filter="commercial">Commercial</button>
+            <button type="button" class="chip" data-filter="industrial">Industrial</button>
+          </div>
+        </div>
+        <div id="featured-listings-container" class="listings-grid"></div>
+        <div class="center-cta" data-animate="fade-up"><a href="listings.html" class="btn btn-primary">View all properties <span aria-hidden="true">&rarr;</span></a></div>
+      </div>
+    </section>
+
     <!-- CATEGORIES -->
-    <section class="section" aria-labelledby="cat-heading">
+    <section class="section section-tint" aria-labelledby="cat-heading">
       <div class="container">
         <div class="section-header section-header--left" data-animate="fade-up">
           <span class="section-tagline">Explore by Category</span>
@@ -357,28 +392,6 @@
             <div class="cat-body"><span class="cat-kicker">Buy &amp; Rent</span><h3>Industrial &amp; Logistics</h3><p>Warehouses, factories, and industrial parcels along key motorway and business corridors.</p><span class="cat-go">Explore <span aria-hidden="true">&rarr;</span></span></div>
           </a>
         </div>
-      </div>
-    </section>
-
-    <!-- FEATURED -->
-    <section class="section section-tint" aria-labelledby="featured-heading">
-      <div class="container">
-        <div class="section-header section-header--split" data-animate="fade-up">
-          <div>
-            <span class="section-tagline">Featured Inventory</span>
-            <h2 id="featured-heading" class="section-title">Featured properties across Pakistan</h2>
-            <p class="section-description">Hand-picked residential, commercial, agricultural, and industrial properties with transparent PKR pricing.</p>
-          </div>
-          <div class="chip-row" role="group" aria-label="Filter featured properties by category">
-            <button type="button" class="chip active" data-filter="all">All</button>
-            <button type="button" class="chip" data-filter="residential">Residential</button>
-            <button type="button" class="chip" data-filter="agricultural">Agricultural</button>
-            <button type="button" class="chip" data-filter="commercial">Commercial</button>
-            <button type="button" class="chip" data-filter="industrial">Industrial</button>
-          </div>
-        </div>
-        <div id="featured-listings-container" class="listings-grid"></div>
-        <div class="center-cta" data-animate="fade-up"><a href="listings.html" class="btn btn-primary">View all properties <span aria-hidden="true">&rarr;</span></a></div>
       </div>
     </section>
 
@@ -545,11 +558,12 @@
     </section>
   </main>
   <div id="footer-placeholder"></div>
-  <script src="js/data.js?v=9"></script>
+  <script src="js/pk-locations.js?v=1"></script>
+  <script src="js/data.js?v=10"></script>
   <script src="js/supabase-config.js?v=1"></script>
-  <script src="js/api.js?v=5"></script>
-  <script src="js/components.js?v=5"></script>
-  <script src="js/main.js?v=7"></script>
-  <script src="js/ui.js?v=4"></script>
+  <script src="js/api.js?v=6"></script>
+  <script src="js/components.js?v=6"></script>
+  <script src="js/main.js?v=10"></script>
+  <script src="js/ui.js?v=5"></script>
 </body>
 </html>

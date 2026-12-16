@@ -18,11 +18,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=12">
+  <link rel="stylesheet" href="css/style.css?v=13">
   <style>
     .listings-layout { display: grid; grid-template-columns: 280px 1fr; gap: 2rem; align-items: start; }
     @media (max-width: 991px) { .listings-layout { grid-template-columns: 1fr; } }
-    .filters-sidebar { background-color: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.5rem; position: sticky; top: 90px; }
+    .filters-sidebar { background-color: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem; position: sticky; top: 88px; max-height: calc(100vh - 104px); overflow-y: auto; }
+    .filters-sidebar .form-group { margin-bottom: 0.8rem !important; }
     .filters-backdrop { display: none; position: fixed; inset: 0; background: rgba(18, 25, 14, 0.54); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); z-index: 2050; opacity: 0; transition: opacity 0.28s ease; }
     .filters-backdrop.open { display: block; opacity: 1; }
     @media (max-width: 991px) {
@@ -71,21 +72,23 @@
             </div>
             <div class="form-group" style="margin-bottom: 1.25rem;">
               <label for="filter-keyword" class="form-label">Search Keyword / Code</label>
-              <input type="text" id="filter-keyword" class="form-input" placeholder="e.g. DHA, B-17, TW-1001">
+              <input type="text" id="filter-keyword" class="form-input" placeholder="e.g. DHA, Kohat, B-17, TW-1001">
+            </div>
+            <div class="form-group" style="margin-bottom: 1rem;">
+              <label for="filter-province" class="form-label">Province / Territory</label>
+              <select id="filter-province" class="form-select"></select>
+            </div>
+            <div class="form-group" style="margin-bottom: 1rem;">
+              <label for="filter-division" class="form-label">Division</label>
+              <select id="filter-division" class="form-select"></select>
+            </div>
+            <div class="form-group" style="margin-bottom: 1rem;">
+              <label for="filter-district" class="form-label">District</label>
+              <select id="filter-district" class="form-select"></select>
             </div>
             <div class="form-group" style="margin-bottom: 1.25rem;">
-              <label for="filter-city" class="form-label">City</label>
-              <select id="filter-city" class="form-select">
-                <option value="all">All Cities</option>
-                <option value="Lahore">Lahore</option>
-                <option value="Islamabad">Islamabad</option>
-                <option value="Rawalpindi">Rawalpindi</option>
-                <option value="Faisalabad">Faisalabad</option>
-                <option value="Sialkot">Sialkot</option>
-                <option value="Karachi">Karachi</option>
-                <option value="Multan">Multan</option>
-                <option value="Peshawar">Peshawar</option>
-              </select>
+              <label for="filter-tehsil" class="form-label">Tehsil</label>
+              <select id="filter-tehsil" class="form-select"></select>
             </div>
             <div class="form-group" style="margin-bottom: 1.25rem;">
               <label for="filter-subtype" class="form-label">Property Type</label>
@@ -170,16 +173,31 @@
     </div>
   </main>
   <div id="footer-placeholder"></div>
-  <script src="js/data.js?v=9"></script>
+  <script src="js/pk-locations.js?v=1"></script>
+  <script src="js/data.js?v=10"></script>
   <script src="js/supabase-config.js?v=1"></script>
-  <script src="js/api.js?v=5"></script>
-  <script src="js/components.js?v=5"></script>
-  <script src="js/ui.js?v=4"></script>
+  <script src="js/api.js?v=6"></script>
+  <script src="js/components.js?v=6"></script>
+  <script src="js/ui.js?v=5"></script>
   <script>
     (function () {
       "use strict";
 
-      let extraFilters = { size: "any", beds: "any" };
+      let extraFilters = { size: "any", beds: "any", city: "all" };
+
+      const listCascade = window.PK_LOCATIONS
+        ? window.PK_LOCATIONS.initCascade({
+            mode: "filter",
+            provinceEl: document.getElementById("filter-province"),
+            divisionEl: document.getElementById("filter-division"),
+            districtEl: document.getElementById("filter-district"),
+            tehsilEl: document.getElementById("filter-tehsil"),
+            onChange: () => {
+              extraFilters.city = "all";
+              executeFilter();
+            }
+          })
+        : null;
 
       const buyBudgetHtml = `
         <option value="0">Any Price</option>
@@ -212,6 +230,10 @@
         const params = new URLSearchParams(window.location.search);
         return {
           purpose: params.get("purpose") || "all",
+          province: params.get("province") || "all",
+          division: params.get("division") || "all",
+          district: params.get("district") || "all",
+          tehsil: params.get("tehsil") || "all",
           city: params.get("city") || "all",
           type: params.get("type") || "all",
           subtype: params.get("subtype") || "all",
@@ -227,7 +249,31 @@
           document.getElementById("filter-purpose").value = params.purpose;
           updateBudgetOptions(params.purpose);
         }
-        if (params.city) document.getElementById("filter-city").value = params.city;
+        const hasRegion =
+          (params.province && params.province !== "all") ||
+          (params.division && params.division !== "all") ||
+          (params.district && params.district !== "all") ||
+          (params.tehsil && params.tehsil !== "all");
+        if (hasRegion && listCascade) {
+          listCascade.setValues({
+            province: params.province,
+            division: params.division,
+            district: params.district,
+            tehsil: params.tehsil
+          }, false);
+        } else if (params.city && params.city !== "all" && window.PK_LOCATIONS && listCascade) {
+          const inf = window.PK_LOCATIONS.inferLocation(params.city, "");
+          if (inf.province) {
+            listCascade.setValues({
+              province: inf.province,
+              division: inf.division,
+              district: inf.district,
+              tehsil: "all"
+            }, false);
+          } else {
+            extraFilters.city = params.city;
+          }
+        }
         if (params.subtype && params.subtype !== "all") {
           document.getElementById("filter-subtype").value = params.subtype;
           document.getElementById("filter-type").value = "all";
@@ -245,12 +291,13 @@
         const st = (item.status || "available").toLowerCase();
         const statusClass = st === "available" ? (isRent ? "rent" : "available") : "sold";
         const statusLabel = st === "rented" ? "Rented" : (st === "sold" ? "Sold" : (isRent ? "For Rent" : "For Sale"));
-        const imgs = (item.images && item.images.length) ? item.images : [{ src: "assets/images/hero-land.jpg", alt: item.title, caption: "Sample image" }];
-        const slidesHtml = imgs.map(im => `<img src="${im.src}" alt="${im.alt || item.title}" data-caption="${im.caption || "Sample image"}" class="listing-image card-slide" loading="lazy">`).join("");
+        const rawImgs = (item.images && item.images.length) ? item.images : [{ src: "assets/images/hero-land.jpg", alt: item.title, caption: "Sample image" }];
+        const imgs = rawImgs.slice(0, 5);
+        const slidesHtml = imgs.map(im => `<img src="${im.src}" alt="${im.alt || item.title}" data-caption="${im.caption || "Sample image"}" class="listing-image card-slide" loading="lazy" decoding="async">`).join("");
         const dotsHtml = imgs.length > 1
           ? `<button type="button" class="card-nav-btn prev" aria-label="Previous photo">&#8249;</button>
              <button type="button" class="card-nav-btn next" aria-label="Next photo">&#8250;</button>
-             <div class="card-dots" role="tablist" aria-label="Listing photos">${imgs.map((_, i) => `<button type="button" class="card-dot ${i === 0 ? "active" : ""}" data-slide-to="${i}" aria-label="Photo ${i + 1}"></button>`).join("")}</div>
+             <div class="card-dots" role="tablist" aria-label="Listing photos">${imgs.slice(0, 2).map((_, i) => `<button type="button" class="card-dot ${i === 0 ? "active" : ""}" data-slide-to="${i}" aria-label="Photo ${i + 1}"></button>`).join("")}</div>
              <span class="card-photo-count">1 / ${imgs.length}</span>`
           : "";
         const tags = (item.tags || []).map(t => `<span class="tag-chip">${t}</span>`).join("");
@@ -282,9 +329,14 @@
       }
 
       async function executeFilter() {
+        const reg = listCascade ? listCascade.getValues() : { province: "all", division: "all", district: "all", tehsil: "all" };
         const filters = {
           purpose: document.getElementById("filter-purpose").value,
-          city: document.getElementById("filter-city").value,
+          province: reg.province,
+          division: reg.division,
+          district: reg.district,
+          tehsil: reg.tehsil,
+          city: extraFilters.city || "all",
           subtype: document.getElementById("filter-subtype").value,
           type: document.getElementById("filter-type").value,
           status: document.getElementById("filter-status").value,
@@ -326,13 +378,16 @@
       function resetAll() {
         document.getElementById("filter-purpose").value = "all";
         updateBudgetOptions("all");
-        document.getElementById("filter-city").value = "all";
+        if (listCascade) listCascade.reset(false);
         document.getElementById("filter-subtype").value = "all";
         document.getElementById("filter-type").value = "all";
         document.getElementById("filter-status").value = "all";
         document.getElementById("filter-price").value = "0";
         document.getElementById("filter-keyword").value = "";
-        extraFilters = { size: "any", beds: "any" };
+        extraFilters = { size: "any", beds: "any", city: "all" };
+        if (window.history && window.history.replaceState && window.location.search) {
+          window.history.replaceState({}, "", window.location.pathname);
+        }
         executeFilter();
       }
 
@@ -386,7 +441,6 @@
         updateBudgetOptions(e.target.value);
         executeFilter();
       });
-      document.getElementById("filter-city").addEventListener("change", executeFilter);
       document.getElementById("filter-subtype").addEventListener("change", () => {
         document.getElementById("filter-type").value = "all";
         executeFilter();

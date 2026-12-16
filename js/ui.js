@@ -82,7 +82,10 @@
       const track = wrap.querySelector(".card-slides");
       if (track) track.style.transform = "translate3d(-" + (idx * 100) + "%, 0, 0)";
       const dots = wrap.querySelectorAll(".card-dot");
-      dots.forEach((d, i) => d.classList.toggle("active", i === idx));
+      if (dots.length) {
+        const activeDot = idx % dots.length;
+        dots.forEach((d, i) => d.classList.toggle("active", i === activeDot));
+      }
       const counter = wrap.querySelector(".card-photo-count");
       if (counter) counter.textContent = (idx + 1) + " / " + count;
       const slides = wrap.querySelectorAll(".card-slide");

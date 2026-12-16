@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=12">
+  <link rel="stylesheet" href="css/style.css?v=13">
   <style>
     .breadcrumb-nav { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem; display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
     .breadcrumb-nav a:hover { color: var(--color-gold); }
@@ -63,11 +63,12 @@
     </div>
   </main>
   <div id="footer-placeholder"></div>
-  <script src="js/data.js?v=9"></script>
+  <script src="js/pk-locations.js?v=1"></script>
+  <script src="js/data.js?v=10"></script>
   <script src="js/supabase-config.js?v=1"></script>
-  <script src="js/api.js?v=5"></script>
-  <script src="js/components.js?v=5"></script>
-  <script src="js/ui.js?v=4"></script>
+  <script src="js/api.js?v=6"></script>
+  <script src="js/components.js?v=6"></script>
+  <script src="js/ui.js?v=5"></script>
   <script>
     (function () {
       "use strict";
@@ -104,7 +105,7 @@
               ${tags}
             </div>
             <h1 style="margin-bottom:0.5rem;">${plot.title}</h1>
-            <div style="color:var(--text-muted); font-size:1.05rem; margin-bottom:1.5rem;">${plot.society}, ${plot.city}, Pakistan</div>
+            <div style="color:var(--text-muted); font-size:1.05rem; margin-bottom:1.5rem;">${plot.society}, ${[plot.tehsil, plot.district, plot.division, plot.province].filter(Boolean).join(" • ") || `${plot.city}, Pakistan`}</div>
             <div class="gallery-stage" id="detail-gallery-stage">
               <div class="gallery-track" id="detail-gallery-track">
                 ${imgs.map((im, i) => `<img src="${im.src}" alt="${im.alt || plot.title}" class="gallery-img" ${i > 0 ? 'loading="lazy"' : ''}>`).join("")}
@@ -128,7 +129,7 @@
             <div class="facts-grid">
               <div class="fact-item"><span class="fact-label">Area Size</span><span class="fact-val">${plot.size.display}</span></div>
               <div class="fact-item"><span class="fact-label">Category</span><span class="fact-val" style="text-transform:capitalize;">${plot.type}</span></div>
-              <div class="fact-item"><span class="fact-label">City</span><span class="fact-val">${plot.city}</span></div>
+              <div class="fact-item"><span class="fact-label">District / Region</span><span class="fact-val">${plot.district || plot.city}${plot.province ? `, ${plot.province}` : ""}</span></div>
               <div class="fact-item"><span class="fact-label">${plot.beds ? "Beds & Baths" : "Possession"}</span><span class="fact-val">${plot.beds ? `${plot.beds} Bed · ${plot.baths || plot.beds} Bath` : (plot.tags.includes("Possession") ? "Ready" : "Ask our team")}</span></div>
             </div>
             <div style="background-color:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:1.75rem;">

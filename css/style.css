@@ -1414,6 +1414,13 @@ h1, h2, h3 { letter-spacing: -0.012em; }
 
 .zsearch-row-bottom { display: grid; grid-template-columns: 1fr 1fr 1fr 245px; gap: 0.7rem; align-items: stretch; }
 .zsearch-row-bottom.no-beds { grid-template-columns: 1fr 1fr 245px; }
+.zsearch-provinces { display: flex; align-items: center; flex-wrap: wrap; gap: 0.42rem; }
+.zsearch-prov-btn { border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-main); border-radius: 999px; padding: 0.34rem 0.78rem; font-family: var(--font-body); font-size: 0.8rem; font-weight: 600; cursor: pointer; line-height: 1.25; transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease; white-space: nowrap; }
+.zsearch-prov-btn:hover { border-color: var(--color-primary); color: var(--color-primary); }
+.zsearch-prov-btn.active { background: var(--color-primary); border-color: var(--color-primary); color: #ffffff; }
+[data-theme="dark"] .zsearch-prov-btn:hover { border-color: var(--color-gold); color: var(--color-gold-light); }
+[data-theme="dark"] .zsearch-prov-btn.active { background: var(--color-gold); border-color: var(--color-gold); color: #1f2718; }
+.zsearch-row-region { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.7rem; }
 .zsearch-beds-wrap[hidden] { display: none; }
 .zsearch-field-select { width: 100%; height: 46px; padding: 0 0.9rem; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-surface); color: var(--text-main); font-family: var(--font-body); font-size: 0.92rem; font-weight: 500; cursor: pointer; outline: none; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
 .zsearch-field-select:focus { border-color: var(--color-primary); box-shadow: 0 0 0 3px rgba(67, 82, 49, 0.12); }
@@ -1426,11 +1433,15 @@ h1, h2, h3 { letter-spacing: -0.012em; }
   .zsearch-type-wrap { grid-column: 1 / -1; min-width: 0; }
   .zsearch-type-popover { left: 0; right: 0; width: 100%; max-width: 100%; box-sizing: border-box; }
   .zsearch-row-bottom, .zsearch-row-bottom.no-beds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .zsearch-row-region { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .zsearch-submit-btn { grid-column: 1 / -1; }
 }
 @media (max-width: 600px) {
   .zsearch-card { padding: 0.95rem; }
-  .zsearch-form, .zsearch-row-top, .zsearch-row-bottom { width: 100%; min-width: 0; }
+  .zsearch-form, .zsearch-row-top, .zsearch-row-region, .zsearch-row-bottom { width: 100%; min-width: 0; }
+  .zsearch-provinces { gap: 0.35rem; }
+  .zsearch-prov-btn { padding: 0.32rem 0.65rem; font-size: 0.76rem; }
+  .zsearch-row-region { grid-template-columns: minmax(0, 1fr); gap: 0.55rem; }
   .zsearch-row-top { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
   .zsearch-mode { width: 100%; min-width: 0; max-width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); box-sizing: border-box; }
   .zsearch-mode-btn { min-width: 0; width: 100%; height: 40px; }

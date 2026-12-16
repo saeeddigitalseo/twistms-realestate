@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=12">
+  <link rel="stylesheet" href="css/style.css?v=13">
   <style>
     .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; }
     @media (max-width: 820px) { .contact-grid { grid-template-columns: 1fr; } }
@@ -78,12 +78,23 @@
           <form id="contact-form">
             <div class="form-group" style="margin-bottom: 1.25rem;"><label for="c-name" class="form-label">Your Name *</label><input type="text" id="c-name" class="form-input" placeholder="Your full name" required></div>
             <div class="form-group" style="margin-bottom: 1.25rem;"><label for="c-phone" class="form-label">Phone Number *</label><input type="tel" id="c-phone" class="form-input" placeholder="e.g. 0321 9876543" required></div>
-            <div class="form-group" style="margin-bottom: 1.25rem;">
-              <label for="c-city" class="form-label">City of Interest</label>
-              <select id="c-city" class="form-select">
-                <option value="">Select City</option>
-                <option value="Lahore">Lahore</option><option value="Islamabad">Islamabad</option><option value="Rawalpindi">Rawalpindi</option><option value="Faisalabad">Faisalabad</option><option value="Sialkot">Sialkot</option><option value="Karachi">Karachi</option><option value="Multan">Multan</option><option value="Peshawar">Peshawar</option>
-              </select>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.85rem; margin-bottom:1.25rem;">
+              <div class="form-group">
+                <label for="c-province" class="form-label">Province</label>
+                <select id="c-province" class="form-select"></select>
+              </div>
+              <div class="form-group">
+                <label for="c-division" class="form-label">Division</label>
+                <select id="c-division" class="form-select"></select>
+              </div>
+              <div class="form-group">
+                <label for="c-district" class="form-label">District</label>
+                <select id="c-district" class="form-select"></select>
+              </div>
+              <div class="form-group">
+                <label for="c-tehsil" class="form-label">Tehsil</label>
+                <select id="c-tehsil" class="form-select"></select>
+              </div>
             </div>
             <div class="form-group" style="margin-bottom: 1.5rem;"><label for="c-message" class="form-label">Message / Property Requirements *</label><textarea id="c-message" class="form-input" rows="4" style="height: auto; padding: 0.75rem;" placeholder="Share what you need (buy or rent, house, flat, plot, office, shop or land, preferred area, size, and budget)." required></textarea></div>
             <button type="submit" class="btn btn-whatsapp btn-block">Send Message via WhatsApp</button>
@@ -93,18 +104,35 @@
     </div>
   </main>
   <div id="footer-placeholder"></div>
-  <script src="js/data.js?v=9"></script>
+  <script src="js/pk-locations.js?v=1"></script>
+  <script src="js/data.js?v=10"></script>
   <script src="js/supabase-config.js?v=1"></script>
-  <script src="js/api.js?v=5"></script>
-  <script src="js/components.js?v=5"></script>
-  <script src="js/ui.js?v=4"></script>
+  <script src="js/api.js?v=6"></script>
+  <script src="js/components.js?v=6"></script>
+  <script src="js/ui.js?v=5"></script>
   <script>
+    const contactLocCascade = window.PK_LOCATIONS
+      ? window.PK_LOCATIONS.initCascade({
+          mode: "filter",
+          provinceEl: document.getElementById("c-province"),
+          divisionEl: document.getElementById("c-division"),
+          districtEl: document.getElementById("c-district"),
+          tehsilEl: document.getElementById("c-tehsil")
+        })
+      : null;
+
     document.getElementById("contact-form")?.addEventListener("submit", e => {
       e.preventDefault();
+      const reg = contactLocCascade ? contactLocCascade.getValues() : {};
+      const cleanReg = v => (v && v !== "all" ? v : "");
       API.sendWhatsAppInquiry("contact", {
         name: document.getElementById("c-name").value.trim(),
         phone: document.getElementById("c-phone").value.trim(),
-        city: document.getElementById("c-city").value,
+        province: cleanReg(reg.province),
+        division: cleanReg(reg.division),
+        district: cleanReg(reg.district),
+        tehsil: cleanReg(reg.tehsil),
+        city: cleanReg(reg.district) || cleanReg(reg.province),
         message: document.getElementById("c-message").value.trim()
       });
     });

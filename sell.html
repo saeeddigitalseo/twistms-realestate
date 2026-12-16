@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=12">
+  <link rel="stylesheet" href="css/style.css?v=13">
   <style>
     .sell-container { max-width: 760px; margin: 0 auto; background-color: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 2.25rem; box-shadow: var(--shadow-sm); }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem; }
@@ -42,13 +42,30 @@
           </div>
           <div class="form-row">
             <div class="form-group">
-              <label for="land-city" class="form-label">City *</label>
-              <select id="land-city" class="form-select" required>
-                <option value="">Select City</option>
-                <option value="Lahore">Lahore</option><option value="Islamabad">Islamabad</option><option value="Rawalpindi">Rawalpindi</option><option value="Faisalabad">Faisalabad</option><option value="Sialkot">Sialkot</option><option value="Karachi">Karachi</option><option value="Multan">Multan</option><option value="Peshawar">Peshawar</option><option value="Other">Other City in Pakistan</option>
-              </select>
+              <label for="land-province" class="form-label">Province / Territory *</label>
+              <select id="land-province" class="form-select" required></select>
             </div>
-            <div class="form-group"><label for="land-society" class="form-label">Society / Location *</label><input type="text" id="land-society" class="form-input" placeholder="e.g. DHA Phase 6, Sector F-11, Blue Area" required></div>
+            <div class="form-group">
+              <label for="land-division" class="form-label">Division *</label>
+              <select id="land-division" class="form-select" required></select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="land-district" class="form-label">District *</label>
+              <select id="land-district" class="form-select" required></select>
+            </div>
+            <div class="form-group">
+              <label for="land-tehsil" class="form-label">Tehsil *</label>
+              <select id="land-tehsil" class="form-select" required></select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="land-city" class="form-label">City / Town *</label>
+              <input type="text" id="land-city" class="form-input" placeholder="e.g. Lahore, Kohat, Quetta" required>
+            </div>
+            <div class="form-group"><label for="land-society" class="form-label">Society / Location *</label><input type="text" id="land-society" class="form-input" placeholder="e.g. DHA Phase 6, KDA Phase 2" required></div>
           </div>
           <div class="form-row">
             <div class="form-group">
@@ -86,18 +103,38 @@
     </div>
   </main>
   <div id="footer-placeholder"></div>
-  <script src="js/data.js?v=9"></script>
+  <script src="js/pk-locations.js?v=1"></script>
+  <script src="js/data.js?v=10"></script>
   <script src="js/supabase-config.js?v=1"></script>
-  <script src="js/api.js?v=5"></script>
-  <script src="js/components.js?v=5"></script>
-  <script src="js/ui.js?v=4"></script>
+  <script src="js/api.js?v=6"></script>
+  <script src="js/components.js?v=6"></script>
+  <script src="js/ui.js?v=5"></script>
   <script>
+    const sellLocCascade = window.PK_LOCATIONS
+      ? window.PK_LOCATIONS.initCascade({
+          mode: "form",
+          provinceEl: document.getElementById("land-province"),
+          divisionEl: document.getElementById("land-division"),
+          districtEl: document.getElementById("land-district"),
+          tehsilEl: document.getElementById("land-tehsil"),
+          onChange: vals => {
+            const c = document.getElementById("land-city");
+            if (c && vals.district) c.value = vals.district;
+          }
+        })
+      : null;
+
     document.getElementById("sell-land-form")?.addEventListener("submit", e => {
       e.preventDefault();
+      const reg = sellLocCascade ? sellLocCascade.getValues() : {};
       API.sendWhatsAppInquiry("sell", {
         name: document.getElementById("owner-name").value.trim(),
         phone: document.getElementById("owner-phone").value.trim(),
-        city: document.getElementById("land-city").value,
+        province: reg.province || "",
+        division: reg.division || "",
+        district: reg.district || "",
+        tehsil: reg.tehsil || "",
+        city: document.getElementById("land-city").value.trim(),
         society: document.getElementById("land-society").value.trim(),
         type: document.getElementById("land-type").value,
         size: document.getElementById("land-size").value.trim(),
