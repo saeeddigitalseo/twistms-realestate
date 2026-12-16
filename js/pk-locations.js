@@ -16,6 +16,7 @@
         "Sheikhupura": ["Sheikhupura", "Ferozewala", "Muridke", "Safdarabad", "Sharakpur"]
       },
       "Rawalpindi Division": {
+        "Islamabad": ["Islamabad Urban (Sectors)", "Zone I & II", "Zone III & IV (Murree Road / Bani Gala)", "Zone V (GT Road / DHA / Bahria)", "Tarnol / Sector B-17", "Rawat"],
         "Rawalpindi": ["Rawalpindi", "Gujar Khan", "Kahuta", "Kallar Syedan", "Taxila"],
         "Murree": ["Murree", "Kotli Sattian"],
         "Attock": ["Attock", "Fateh Jang", "Hassan Abdal", "Hazro", "Jand", "Pindi Gheb"],
@@ -224,12 +225,6 @@
         "Chagai": ["Dalbandin", "Chagai", "Nok Kundi", "Taftan"],
         "Kharan": ["Kharan", "Sar-Kharan", "Tohmulk"],
         "Washuk": ["Washuk", "Besima", "Mashkel", "Nag", "Shahgori"]
-      }
-    },
-
-    "Islamabad Capital Territory": {
-      "Islamabad Capital Territory": {
-        "Islamabad": ["Islamabad Urban (Sectors)", "Zone I & II", "Zone III & IV (Murree Road / Bani Gala)", "Zone V (GT Road / DHA / Bahria)", "Tarnol / Sector B-17", "Rawat"]
       }
     },
 
@@ -476,7 +471,7 @@
       if (s.includes("b-17")) tehsil = "Tarnol / Sector B-17";
       else if (s.includes("dha") || s.includes("capital smart") || s.includes("bahria")) tehsil = "Zone V (GT Road / DHA / Bahria)";
       else if (s.includes("gulberg") || s.includes("bani gala")) tehsil = "Zone III & IV (Murree Road / Bani Gala)";
-      return { province: "Islamabad Capital Territory", division: "Islamabad Capital Territory", district: "Islamabad", tehsil };
+      return { province: "Punjab", division: "Rawalpindi Division", district: "Islamabad", tehsil };
     }
     if (c.includes("rawalpindi")) {
       return { province: "Punjab", division: "Rawalpindi Division", district: "Rawalpindi", tehsil: "Rawalpindi" };
