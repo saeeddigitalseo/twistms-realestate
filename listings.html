@@ -301,9 +301,10 @@
              <span class="card-photo-count">1 / ${imgs.length}</span>`
           : "";
         const tags = (item.tags || []).map(t => `<span class="tag-chip">${t}</span>`).join("");
+        const detailUrl = `/p/${encodeURIComponent(item.id).replace(/%3A/gi, ":")}`;
 
         return `
-          <article class="listing-card card-enter" data-href="listing.html?id=${item.id}" tabindex="0" style="--stagger:${Math.min(idx * 45, 360)}ms">
+          <article class="listing-card card-enter" data-href="${detailUrl}" tabindex="0" style="--stagger:${Math.min(idx * 45, 360)}ms">
             <div class="listing-image-wrap" data-slide-idx="0" data-slide-count="${imgs.length}">
               <div class="card-slides">${slidesHtml}</div>
               <span class="badge-sample">${imgs[0].caption || "Sample image"}</span>
@@ -313,13 +314,13 @@
             </div>
             <div class="listing-body">
               <div class="listing-price">${item.price.formatted}</div>
-              <h3 class="listing-title"><a href="listing.html?id=${item.id}">${item.title}</a></h3>
+              <h3 class="listing-title"><a href="${detailUrl}">${item.title}</a></h3>
               <div class="listing-location">${item.society}, ${item.city}</div>
               <div class="listing-tags">${tags}</div>
               <div class="listing-meta">
                 <span class="listing-size">${item.size.display}</span>
                 <div class="listing-actions">
-                  <a href="listing.html?id=${item.id}" class="btn btn-outline btn-sm">Details</a>
+                  <a href="${detailUrl}" class="btn btn-outline btn-sm">Details</a>
                   <button type="button" class="btn btn-whatsapp btn-sm btn-quick-wa" data-id="${item.id}">WhatsApp</button>
                 </div>
               </div>

@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <base href="/">
   <title id="page-meta-title">Property Details | Twistms Real Estate Pakistan</title>
   <meta name="description" id="page-meta-desc" content="Verified property details for sale and rent in Pakistan. Direct inquiries via Phone and WhatsApp with Twistms Real Estate.">
   <meta name="theme-color" content="#263119">
@@ -74,7 +75,8 @@
       "use strict";
       async function renderListing() {
         const p = new URLSearchParams(window.location.search);
-        const id = p.get("id") || "TW-1001";
+        const pathMatch = window.location.pathname.match(/\/p\/([^/]+)\/?$/i);
+        const id = p.get("id") || (pathMatch ? decodeURIComponent(pathMatch[1]) : "") || "TW-1001";
         const container = document.getElementById("listing-container");
         const plot = await API.getListingById(id);
 
@@ -82,6 +84,13 @@
           container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:4rem 1rem;"><h2>Property Not Found</h2><a href="listings.html" class="btn btn-primary" style="margin-top:1rem;">Browse All Properties</a></div>`;
           return;
         }
+
+        const shortPath = `/p/${encodeURIComponent(plot.id).replace(/%3A/gi, ":")}`;
+        if (!pathMatch && window.location.protocol.startsWith("http") && window.history && window.history.replaceState) {
+          window.history.replaceState({}, "", shortPath);
+        }
+        const skip = document.querySelector(".skip-link");
+        if (skip) skip.setAttribute("href", `${shortPath}#main-content`);
 
         document.title = `${plot.title} (${plot.id}) | Twistms Real Estate`;
         const md = document.getElementById("page-meta-desc");

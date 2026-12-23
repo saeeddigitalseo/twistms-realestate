@@ -36,6 +36,9 @@ ErrorDocument 404 /404.html
   RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
+  # Short property detail URLs: /p/TM:1 -> listing.html?id=TM:1
+  RewriteRule ^p/([^/]+)/?$ listing.html?id=$1 [L,QSA]
+
   # Serve extensionless clean URLs from matching .html files
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteCond %{REQUEST_FILENAME} !-f
