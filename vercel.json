@@ -1,7 +1,8 @@
 {
   "cleanUrls": true,
   "rewrites": [
-    { "source": "/p/:id", "destination": "/listing.html?id=:id" }
+    { "source": "/p/:id", "destination": "/listing?id=:id" },
+    { "source": "/p/:id/", "destination": "/listing?id=:id" }
   ],
   "headers": [
     {
